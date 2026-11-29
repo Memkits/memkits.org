@@ -10,7 +10,11 @@ http://memkits.org/
 
 https://github.com/calcit-lang/respo-calcit-workflow
 
-### Calcit 0.49.0 使用说明
+### Calcit 0.51.0 使用说明
+
+升级时配套使用正式 Calcit 和 `@calcit/procs` 0.51.0 及 Reel 0.11.13，重装依赖并生成 JS。现有工具卡片、状态和快捷键行为保持。
+
+### 历史 Calcit 0.49.0 使用说明
 
 升级时配套使用正式 Calcit 和 `@calcit/procs` 0.49.0 及 Reel 0.11.11，重装依赖并生成 JS。
 11 个工具卡片的名称、URL、顺序以及调试快捷键沿用原版。
