@@ -1,6 +1,6 @@
 {
   "name": "memkits",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "packageManager": "yarn@4.18.0",
   "description": "Memkits Site",
   "main": "index.js",
@@ -15,7 +15,7 @@
     "vite": "8.3.3"
   },
   "dependencies": {
-    "@calcit/procs": "0.58.2"
+    "@calcit/procs": "0.60.1"
   },
   "scripts": {
     "compile": "calcit calcit.cirru js",
