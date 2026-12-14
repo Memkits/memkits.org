@@ -14,9 +14,8 @@
           :code $ quote $ defcomp comp-container (reel on-control!)
             let
                 store $ :store reel
-                states $ decode-map-as
-                  .unwrap-or (get store :states) ({})
-                  Map respo.schema/CoordKey Dynamic
+                states $ .unwrap-or (get store :states)
+                  assert-type ({}) (Map respo.schema/CoordKey respo.schema/StateValue)
               div
                 {} $ :style ui/global
                 div
@@ -41,10 +40,9 @@
                 comp-typed-reel (>> states :reel) reel ({}) on-control!
           :examples $ []
           :schema $ quote $ Fn
-            reel.typed/State app.schema/Op $ Map Tag StoreValue
+            reel.typed/State app.schema/Op $ Map Tag $ Map respo.schema/CoordKey respo.schema/StateValue
             Fn reel.typed/Control (-> Unit) (:features :state)
             -> respo.schema/Component
-            :generics StoreValue
             :features :state
         'links $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def links
@@ -116,7 +114,7 @@
             typed/State :base schema/store :store schema/store :records ([]) :pointer None :stopped? false :display? false :merged? false
           :examples $ []
           :schema $ quote $ Ref
-            typed/State schema/Op $ Map Tag Dynamic
+            typed/State schema/Op $ Map Tag $ Map respo.schema/CoordKey respo.schema/StateValue
         'dispatch! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn dispatch! (op)
             reset! *reel $ typed/record-op updater @*reel op (generate-id!) (js-ffi.shared/now-ms)
@@ -150,8 +148,12 @@
               do (remove-watch! *reel :changes) (clear-cache!)
                 add-watch! *reel :changes $ fn (reel prev) (render-app!)
                 reset! *reel $ typed/refresh updater @*reel schema/store
-                hud! |ok~ |Ok
-              hud! |error build-errors
+                let
+                    hud-str! $ js-cast hud! $ Fn String String (-> Unit) (:features :io :js-ffi)
+                  hud-str! |ok~ |Ok
+              let
+                  hud-val! $ js-cast hud! $ Fn String JsObject (-> Unit) (:features :io :js-ffi)
+                hud-val! |error build-errors
             , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
@@ -179,14 +181,14 @@
       :defs $ {}
         'Op $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defenum Op
-            :states (List respo.schema/CoordKey) Dynamic
+            :states (List respo.schema/CoordKey) respo.schema/StateValue
           :examples $ []
           :schema $ quote EnumDef
         'store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def store
-            {} $ :states $ {}
+            {} $ :states $ assert-type ({}) (Map respo.schema/CoordKey respo.schema/StateValue)
           :examples $ []
-          :schema $ quote $ Map Tag Dynamic
+          :schema $ quote $ Map Tag (Map respo.schema/CoordKey respo.schema/StateValue)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.schema
     'app.updater $ %{} 'FileEntry
@@ -196,13 +198,14 @@
             match op $
               :states cursor s
               let
-                  states $ decode-map-as
-                    .unwrap-or (get store :states) ({})
-                    Map respo.schema/CoordKey Dynamic
+                  states $ .unwrap-or (get store :states)
+                    assert-type ({}) (Map respo.schema/CoordKey respo.schema/StateValue)
                 assoc store :states $ update-state-map states cursor s
           :examples $ []
-          :schema $ quote $ Fn (Map Tag Dynamic) app.schema/Op String Number
-            -> $ Map Tag Dynamic
+          :schema $ quote $ Fn
+            Map Tag $ Map respo.schema/CoordKey respo.schema/StateValue
+            , app.schema/Op String Number
+              -> $ Map Tag $ Map respo.schema/CoordKey respo.schema/StateValue
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.updater
           :require $ respo.cursor :refer $ update-state-map
