@@ -25,7 +25,7 @@ const originalLinks = [
 test("all 11 original tool names and URLs are retained in their original order", () => {
   assert.equal(c.count(links), originalLinks.length);
   originalLinks.forEach(([name, url], index) => {
-    const link = c.option_$o_unwrap(c.nth(links, index));
+    const link = links[index];
     assert.equal(get(link, t.text), name);
     assert.equal(get(link, t.url), url);
     assert.equal(typeof get(link, t.description), "string");
@@ -49,7 +49,7 @@ test("card Option fallbacks render without trying to use an Option as a String",
   assert.ok(make_string(render_card(c._$n__$M_())).includes("no description..."));
 });
 test("nested state updates preserve unrelated fields in the full store", () => {
-  const original = c.assoc(store, t.untouched, "keep this field");
+  const original = new Map(store).set(t.untouched, "keep this field");
   const root = updater(original, c._PCT__$o__$o_(Op, t.states, c._$L_(), false), "fixture", 0);
   assert.equal(get(get(root, t.states), t.data), false);
   assert.equal(get(root, t.untouched), "keep this field");
