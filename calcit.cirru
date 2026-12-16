@@ -41,9 +41,9 @@
           :examples $ []
           :schema $ quote $ Fn
             reel.typed/State app.schema/Op $ Map Tag $ Map respo.schema/CoordKey respo.schema/StateValue
-            Fn reel.typed/Control (-> Unit) (:features :state)
+            Fn reel.typed/Control (-> Unit) (:features :io :js-ffi :state)
             -> respo.schema/Component
-            :features :state
+            :features :io :js-ffi :state
         'links $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def links
             []
@@ -109,6 +109,10 @@
         :code $ quote $ ns app.config
     'app.main $ %{} 'FileEntry
       :defs $ {}
+        '*mounted? $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ def *mounted? (ref false)
+          :examples $ []
+          :schema $ quote $ Ref Bool
         '*reel $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *reel
             typed/State :base schema/store :store schema/store :records ([]) :pointer None :stopped? false :display? false :merged? false
@@ -118,15 +122,16 @@
         'dispatch! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn dispatch! (op)
             reset! *reel $ typed/record-op updater @*reel op (generate-id!) (js-ffi.shared/now-ms)
+            when @*mounted? $ render-app!
             , &unit
           :examples $ []
-          :schema $ quote $ Fn schema/Op (-> Unit) (:features :js-ffi :state)
+          :schema $ quote $ Fn schema/Op (-> Unit) (:features :io :js-ffi :state)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! ()
             if config/dev? $ calcit.js/load-console-formatter!
             println "|Running mode:" $ if config/dev? |dev |release
+            reset! *mounted? true
             render-app!
-            add-watch! *reel :changes $ fn (r p) (render-app!)
             listen-devtools! |k on-control!
             println "|App started."
           :examples $ []
@@ -139,15 +144,16 @@
         'on-control! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn on-control! (control)
             reset! *reel $ typed/apply-control updater @*reel control
+            when @*mounted? $ render-app!
             , &unit
           :examples $ []
-          :schema $ quote $ Fn typed/Control (-> Unit) (:features :state)
+          :schema $ quote $ Fn typed/Control (-> Unit) (:features :io :js-ffi :state)
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
             if (js-nullish? build-errors)
-              do (remove-watch! *reel :changes) (clear-cache!)
-                add-watch! *reel :changes $ fn (reel prev) (render-app!)
+              do (clear-cache!)
                 reset! *reel $ typed/refresh updater @*reel schema/store
+                render-app!
                 let
                     hud-str! $ js-cast hud! $ Fn String String (-> Unit) (:features :io :js-ffi)
                   hud-str! |ok~ |Ok
