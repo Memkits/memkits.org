@@ -35,7 +35,7 @@
                   {} $ :style $ .merge ui/row
                     {} (:padding |16px) (:flex-wrap |wrap) (:justify-content |center)
                   map-indexed links $ fn (idx link)
-                    hint-fn $ Fn Number (Map Tag String) (-> respo.schema/ChildPair)
+                    fn-type $ Fn Number (Map Tag String) (-> respo.schema/ChildPair)
                     keyed-element idx $ render-card link
                 comp-typed-reel (>> states :reel) reel ({}) on-control!
           :examples $ []
