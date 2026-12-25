@@ -14,9 +14,6 @@
     "bottom-tip": "^0.1.5",
     "vite": "8.3.7"
   },
-  "dependencies": {
-    "@calcit/procs": "0.78.0"
-  },
   "scripts": {
     "compile": "calcit calcit.cirru js",
     "build": "yarn compile && vite build",
