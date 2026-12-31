@@ -80,7 +80,7 @@
               div
                 {} $ :style $ {} (:font-size |16px)
                 <> $ .unwrap-or (get link :description) "|no description..."
-          :schema $ quote $ Fn (Map Tag String) (-> respo.schema/Element)
+          :schema $ quote $ Fn (Map Tag String) (-> respo.schema/Element) (:features :io)
       :ns $ %{} 'NsEntry $ :code
         quote $ ns app.comp.container $ :require
           respo-ui.core :refer $ hsl
